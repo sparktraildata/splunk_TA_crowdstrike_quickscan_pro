@@ -1,0 +1,6 @@
+splunktaucclib>=8.2.0,<9
+splunk-sdk>=2.0.2,<3
+solnlib>=7.0.0,<8
+# keep Python 3.9 compatible (Splunk 9.x)
+packaging<25
+urllib3<2

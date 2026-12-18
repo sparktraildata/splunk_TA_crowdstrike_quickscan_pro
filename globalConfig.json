@@ -1,0 +1,376 @@
+{
+    "pages": {
+        "configuration": {
+            "title": "Configuration",
+            "description": "Configure CrowdStrike Falcon API identities, proxy and logging",
+            "tabs": [
+                {
+                    "name": "account",
+                    "title": "Identities",
+                    "table": {
+                        "actions": [
+                            "edit",
+                            "delete",
+                            "clone"
+                        ],
+                        "header": [
+                            {
+                                "label": "Identity name",
+                                "field": "name"
+                            },
+                            {
+                                "label": "Client ID",
+                                "field": "client_id"
+                            },
+                            {
+                                "label": "API URL",
+                                "field": "base_url"
+                            }
+                        ]
+                    },
+                    "entity": [
+                        {
+                            "type": "text",
+                            "label": "Identity name",
+                            "field": "name",
+                            "help": "A unique name for this identity (letters, numbers, underscores).",
+                            "required": true,
+                            "validators": [
+                                {
+                                    "type": "regex",
+                                    "errorMsg": "Identity name must begin with a letter and consist exclusively of alphanumeric characters and underscores.",
+                                    "pattern": "^[a-zA-Z]\\w*$"
+                                },
+                                {
+                                    "type": "string",
+                                    "errorMsg": "Length of identity name should be between 1 and 100",
+                                    "minLength": 1,
+                                    "maxLength": 100
+                                }
+                            ]
+                        },
+                        {
+                            "type": "text",
+                            "label": "Client ID",
+                            "field": "client_id",
+                            "help": "Falcon API client ID (needs Quick Scan Pro: Read scope).",
+                            "required": true,
+                            "validators": [
+                                {
+                                    "type": "regex",
+                                    "errorMsg": "Client ID should be 32 hexadecimal characters.",
+                                    "pattern": "^[a-fA-F0-9]{32}$"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "text",
+                            "label": "Client secret",
+                            "field": "client_secret",
+                            "help": "Falcon API client secret. Stored encrypted in Splunk.",
+                            "required": true,
+                            "encrypted": true,
+                            "validators": [
+                                {
+                                    "type": "string",
+                                    "errorMsg": "Length of client secret should be between 1 and 200",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                }
+                            ]
+                        },
+                        {
+                            "type": "singleSelect",
+                            "label": "API URL",
+                            "field": "base_url",
+                            "help": "Falcon API base URL for your cloud. You can also type a custom URL.",
+                            "required": true,
+                            "defaultValue": "https://api.us-2.crowdstrike.com",
+                            "options": {
+                                "disableSearch": false,
+                                "createSearchChoice": true,
+                                "autoCompleteFields": [
+                                    {
+                                        "value": "https://api.crowdstrike.com",
+                                        "label": "US-1 (api.crowdstrike.com)"
+                                    },
+                                    {
+                                        "value": "https://api.us-2.crowdstrike.com",
+                                        "label": "US-2 (api.us-2.crowdstrike.com)"
+                                    },
+                                    {
+                                        "value": "https://api.eu-1.crowdstrike.com",
+                                        "label": "EU-1 (api.eu-1.crowdstrike.com)"
+                                    },
+                                    {
+                                        "value": "https://api.laggar.gcw.crowdstrike.com",
+                                        "label": "US-GOV-1 (api.laggar.gcw.crowdstrike.com)"
+                                    }
+                                ]
+                            },
+                            "validators": [
+                                {
+                                    "type": "regex",
+                                    "errorMsg": "API URL must start with https://",
+                                    "pattern": "^https://[^\\s/]+/?$"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "proxyTab"
+                },
+                {
+                    "type": "loggingTab"
+                }
+            ]
+        },
+        "inputs": {
+            "title": "Inputs",
+            "description": "Collect CrowdStrike Quick Scan Pro scan results",
+            "services": [
+                {
+                    "name": "crowdstrike_quickscanpro",
+                    "title": "Quick Scan Pro results",
+                    "inputHelperModule": "crowdstrike_quickscanpro_helper",
+                    "entity": [
+                        {
+                            "type": "text",
+                            "label": "Input name",
+                            "field": "name",
+                            "help": "A unique name for the data input.",
+                            "required": true,
+                            "validators": [
+                                {
+                                    "type": "regex",
+                                    "errorMsg": "Input name must begin with a letter and consist exclusively of alphanumeric characters and underscores.",
+                                    "pattern": "^[a-zA-Z]\\w*$"
+                                },
+                                {
+                                    "type": "string",
+                                    "errorMsg": "Length of input name should be between 1 and 100",
+                                    "minLength": 1,
+                                    "maxLength": 100
+                                }
+                            ]
+                        },
+                        {
+                            "type": "singleSelect",
+                            "label": "Identity",
+                            "field": "account",
+                            "help": "Identity (API credentials) used by this input.",
+                            "required": true,
+                            "options": {
+                                "referenceName": "account"
+                            }
+                        },
+                        {
+                            "type": "index",
+                            "label": "Index",
+                            "field": "index",
+                            "help": "Index where the scan results are written (JSON events).",
+                            "required": true
+                        },
+                        {
+                            "type": "singleSelect",
+                            "label": "Execution schedule",
+                            "field": "interval",
+                            "help": "How often to collect. Each run collects everything since the previous run. You can also type a number of seconds.",
+                            "required": true,
+                            "defaultValue": "300",
+                            "options": {
+                                "disableSearch": false,
+                                "createSearchChoice": true,
+                                "autoCompleteFields": [
+                                    {
+                                        "value": "300",
+                                        "label": "Every 5 minutes"
+                                    },
+                                    {
+                                        "value": "900",
+                                        "label": "Every 15 minutes"
+                                    },
+                                    {
+                                        "value": "1800",
+                                        "label": "Every 30 minutes"
+                                    },
+                                    {
+                                        "value": "3600",
+                                        "label": "Every hour"
+                                    },
+                                    {
+                                        "value": "14400",
+                                        "label": "Every 4 hours"
+                                    },
+                                    {
+                                        "value": "43200",
+                                        "label": "Every 12 hours"
+                                    },
+                                    {
+                                        "value": "86400",
+                                        "label": "Every 24 hours"
+                                    }
+                                ]
+                            },
+                            "validators": [
+                                {
+                                    "type": "regex",
+                                    "errorMsg": "Schedule must be a number of seconds (60 or more).",
+                                    "pattern": "^([6-9]\\d|[1-9]\\d{2,})$"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "singleSelect",
+                            "label": "First run: collect the last",
+                            "field": "initial_lookback",
+                            "help": "How far back the very first run goes. Later runs continue from where the previous run stopped.",
+                            "required": false,
+                            "defaultValue": "schedule",
+                            "options": {
+                                "disableSearch": true,
+                                "autoCompleteFields": [
+                                    {
+                                        "value": "schedule",
+                                        "label": "Same as the execution schedule"
+                                    },
+                                    {
+                                        "value": "3600",
+                                        "label": "1 hour"
+                                    },
+                                    {
+                                        "value": "86400",
+                                        "label": "24 hours"
+                                    },
+                                    {
+                                        "value": "604800",
+                                        "label": "7 days"
+                                    },
+                                    {
+                                        "value": "2592000",
+                                        "label": "30 days"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "type": "singleSelect",
+                            "label": "Time field",
+                            "field": "time_field",
+                            "help": "Timestamp field used to select scans for each run. Use updated_timestamp to also catch scans that finish after they start.",
+                            "required": false,
+                            "defaultValue": "updated_timestamp",
+                            "options": {
+                                "disableSearch": true,
+                                "autoCompleteFields": [
+                                    {
+                                        "value": "updated_timestamp",
+                                        "label": "updated_timestamp"
+                                    },
+                                    {
+                                        "value": "created_timestamp",
+                                        "label": "created_timestamp"
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "type": "text",
+                            "label": "Additional FQL filter (optional)",
+                            "field": "fql_filter",
+                            "help": "Optional FQL added to the time filter, e.g. status:'done' or verdict:'malicious'.",
+                            "required": false,
+                            "validators": [
+                                {
+                                    "type": "string",
+                                    "errorMsg": "Filter must be 1000 characters or fewer.",
+                                    "minLength": 0,
+                                    "maxLength": 1000
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ],
+            "table": {
+                "actions": [
+                    "edit",
+                    "delete",
+                    "clone"
+                ],
+                "header": [
+                    {
+                        "label": "Name",
+                        "field": "name"
+                    },
+                    {
+                        "label": "Identity",
+                        "field": "account"
+                    },
+                    {
+                        "label": "Index",
+                        "field": "index"
+                    },
+                    {
+                        "label": "Schedule (s)",
+                        "field": "interval"
+                    },
+                    {
+                        "label": "Status",
+                        "field": "disabled"
+                    }
+                ],
+                "moreInfo": [
+                    {
+                        "label": "Name",
+                        "field": "name"
+                    },
+                    {
+                        "label": "Identity",
+                        "field": "account"
+                    },
+                    {
+                        "label": "Index",
+                        "field": "index"
+                    },
+                    {
+                        "label": "Schedule (seconds)",
+                        "field": "interval"
+                    },
+                    {
+                        "label": "First run lookback",
+                        "field": "initial_lookback"
+                    },
+                    {
+                        "label": "Time field",
+                        "field": "time_field"
+                    },
+                    {
+                        "label": "Additional FQL filter",
+                        "field": "fql_filter"
+                    },
+                    {
+                        "label": "Status",
+                        "field": "disabled",
+                        "mapping": {
+                            "true": "Inactive",
+                            "false": "Active"
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    "meta": {
+        "name": "TA-crowdstrike-quickscanpro",
+        "restRoot": "TA_crowdstrike_quickscanpro",
+        "version": "1.0.1",
+        "displayName": "CrowdStrike Quick Scan Pro Add-on for Splunk",
+        "schemaVersion": "0.0.10",
+        "supportedThemes": [
+            "light",
+            "dark"
+        ]
+    }
+}
