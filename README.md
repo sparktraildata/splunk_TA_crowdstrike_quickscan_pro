@@ -11,7 +11,9 @@ Built with Splunk's [UCC framework](https://splunk.github.io/addonfactory-ucc-ge
 
 ## Download
 
-Get the installable package (`TA-crowdstrike-quickscanpro-<version>.tar.gz`) from the [Releases](../../releases) page. The source in this repository is not directly installable; see **Build from source**.
+Download the installable package: **[dist/TA-crowdstrike-quickscanpro-1.0.1.tar.gz](dist/TA-crowdstrike-quickscanpro-1.0.1.tar.gz)** (on that page, click **Download raw file**).
+
+The rest of this repository is the source project and is not directly installable; see **Build from source**.
 
 ## Install
 
